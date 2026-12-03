@@ -153,7 +153,7 @@ func (v *view) handleSelected(row, column int) {
 				v.revertProfileOrRegion("profiles", prevProfile)
 				return
 			}
-			v.app.Notice.Info(fmt.Sprintf("Switched to Profile: %s, Region: %s", globalProfile, globalRegion))
+			v.app.Notice.Info(fmt.Sprintf("Switched to Profile: %s, Region: %s", globalProfile, v.app.Store.Region))
 		}
 		return
 	}
@@ -183,7 +183,7 @@ func (v *view) handleSelected(row, column int) {
 				v.app.Store.SwitchAwsConfig(globalProfile, globalRegion)
 				return
 			}
-			v.app.Notice.Info(fmt.Sprintf("Switched to Profile: %s, Region: %s", globalProfile, globalRegion))
+			v.app.Notice.Info(fmt.Sprintf("Switched to Profile: %s, Region: %s", globalProfile, v.app.Store.Region))
 		}
 
 		return
