@@ -147,16 +147,16 @@ Typical settings you may want to manage in config are:
 
 ### CloudWatch log overrides
 
-Logs are read from CloudWatch. When a container uses the `awslogs` log driver, the log group and log stream are taken from its log configuration, and nothing needs to be configured.
+Logs are read from CloudWatch. Containers using the `awslogs` log driver need no extra config. For other log drivers (`awsfirelens`, `fluentd` and so on), use `cloudwatch-log-overrides` to tell `e1s` where to read logs.
 
-Containers using another log driver(`awsfirelens`, `fluentd` and so on) carry no readable log location in their task definition, so `e1s` shows empty logs for them even when the logs do end up in CloudWatch. The `cloudwatch-log-overrides` config key declares where they land:
+This config only changes where `e1s` reads logs; it does not change where containers send them. Destinations outside CloudWatch (Splunk, Elasticsearch, S3, Datadog) are not supported.
 
 ```yaml
 cloudwatch-log-overrides:
-  - family: "web-*" # optional task definition family glob, empty matches every family
-    container: "app" # optional container name glob, empty matches every container
-    group: "/aws/firelens/web" # cloudwatch log group name
-    stream: "ecs/{container}-firelens-{taskId}" # optional, defaults to "{container}/{taskId}"
+  - family: "web-*"
+    container: "app"
+    group: "/aws/firelens/web"
+    stream: "ecs/{container}-firelens-{taskId}"
 ```
 
 | Key | Required | Meaning |
@@ -166,14 +166,16 @@ cloudwatch-log-overrides:
 | `group` | no | CloudWatch log group name, empty keeps the log driver defaults |
 | `stream` | no | Log stream name template, supports `{family}`, `{container}` and `{taskId}`, defaults to `{container}/{taskId}` |
 
-The first entry matching both `family` and `container` wins. A match takes precedence over the `awslogs` options, so the same key also points `e1s` at a different log group than the one a task definition declares. `stream` is used by task and container logs, service logs always read the most recent stream of the group.
+The first entry matching both `family` and `container` wins. A matching entry with a `group` overrides the `awslogs` settings. If no entry matches, or the matching entry has no `group`, `e1s` uses the container's `awslogs` settings when available.
 
-Only CloudWatch log groups can be read this way. Logs shipped to a destination outside CloudWatch(Splunk, Elasticsearch, S3) are not reachable.
+Task and container logs use the configured `stream`. Service logs read the most recent stream in each group.
 
 <details>
-  <summary>FireLens shipping to CloudWatch</summary>
+  <summary>examples</summary>
 
-A FireLens sidecar writing to CloudWatch with `log_group_name /ecs/${CLUSTER_NAME}/${SERVICE_NAME}` and `log_stream_prefix ecs/`, where FireLens tags each container's logs `<container>-firelens-<taskId>`:
+- FireLens shipping to CloudWatch
+
+For a FireLens setup writing to `/ecs/prod/web` with stream names `ecs/<container>-firelens-<taskId>`:
 
 ```yaml
 cloudwatch-log-overrides:
@@ -181,12 +183,10 @@ cloudwatch-log-overrides:
     group: "/ecs/prod/web"
     stream: "ecs/{container}-firelens-{taskId}"
 ```
-</details>
 
-<details>
-  <summary>Keeping a container on its own log driver</summary>
+- Keeping a container on its own log driver
 
-An entry without a `group` keeps the log driver defaults for the containers it matches, which excludes them from a broader entry further down the list. A Fluent Bit sidecar usually logs to its own `awslogs` group so that diagnosing the log shipper does not depend on it:
+Put an entry without a `group` before a broader rule to keep a container on its own `awslogs` settings:
 
 ```yaml
 cloudwatch-log-overrides:
@@ -195,10 +195,8 @@ cloudwatch-log-overrides:
     group: "/ecs/prod/app"
     stream: "ecs/{container}-firelens-{taskId}"
 ```
-</details>
 
-<details>
-  <summary>Reading a log group the task definition does not declare</summary>
+- Reading a log group the task definition does not declare
 
 ```yaml
 cloudwatch-log-overrides:
@@ -206,6 +204,7 @@ cloudwatch-log-overrides:
     container: "worker"
     group: "/aws/batch/worker-aggregated"
 ```
+
 </details>
 
 ### Theme and colors
