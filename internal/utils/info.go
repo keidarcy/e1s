@@ -1,6 +1,6 @@
 package utils
 
 const (
-	AppVersion = "v2.0.0"
+	AppVersion = "v2.1.0"
 	AppName    = "e1s"
 )
