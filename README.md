@@ -143,6 +143,69 @@ Typical settings you may want to manage in config are:
 - default `cluster` and `service`
 - `splash`
 - color overrides
+- `cloudwatch-log-overrides`
+
+### CloudWatch log overrides
+
+Logs are read from CloudWatch. Containers using the `awslogs` log driver need no extra config. For other log drivers (`awsfirelens`, `fluentd` and so on), use `cloudwatch-log-overrides` to tell `e1s` where to read logs.
+
+This config only changes where `e1s` reads logs; it does not change where containers send them. Destinations outside CloudWatch (Splunk, Elasticsearch, S3, Datadog) are not supported.
+
+```yaml
+cloudwatch-log-overrides:
+  - family: "web-*"
+    container: "app"
+    group: "/aws/firelens/web"
+    stream: "ecs/{container}-firelens-{taskId}"
+```
+
+| Key | Required | Meaning |
+| --- | --- | --- |
+| `family` | no | Task definition family [glob](https://pkg.go.dev/path#Match), empty matches every family |
+| `container` | no | Container name glob, empty matches every container |
+| `group` | no | CloudWatch log group name, empty keeps the log driver defaults |
+| `stream` | no | Log stream name template, supports `{family}`, `{container}` and `{taskId}`, defaults to `{container}/{taskId}` |
+
+The first entry matching both `family` and `container` wins. A matching entry with a `group` overrides the `awslogs` settings. If no entry matches, or the matching entry has no `group`, `e1s` uses the container's `awslogs` settings when available.
+
+Task and container logs use the configured `stream`. Service logs read the most recent stream in each group.
+
+<details>
+  <summary>examples</summary>
+
+- FireLens shipping to CloudWatch
+
+For a FireLens setup writing to `/ecs/prod/web` with stream names `ecs/<container>-firelens-<taskId>`:
+
+```yaml
+cloudwatch-log-overrides:
+  - family: "prod-web"
+    group: "/ecs/prod/web"
+    stream: "ecs/{container}-firelens-{taskId}"
+```
+
+- Keeping a container on its own log driver
+
+Put an entry without a `group` before a broader rule to keep a container on its own `awslogs` settings:
+
+```yaml
+cloudwatch-log-overrides:
+  - container: "log-router" # reads its own awslogs group as usual
+  - family: "prod-*" # every other container of every prod service
+    group: "/ecs/prod/app"
+    stream: "ecs/{container}-firelens-{taskId}"
+```
+
+- Reading a log group the task definition does not declare
+
+```yaml
+cloudwatch-log-overrides:
+  - family: "batch-*"
+    container: "worker"
+    group: "/aws/batch/worker-aggregated"
+```
+
+</details>
 
 ### Theme and colors
 
@@ -265,7 +328,7 @@ tail -f /tmp/e1s.log
 - Describe task definitions.
 - Describe service autoscaling.
 - Open the selected resource in the AWS console.
-- View CloudWatch Logs for supported `awslogs` configurations.
+- View CloudWatch Logs for `awslogs` configurations, or any log location defined in the config file.
 - Start realtime log streaming for supported single-log-group cases.
 - Show service CPU and memory metrics.
 
@@ -451,7 +514,7 @@ ssm-custom-command: "sudo docker exec -it %s %s"
   - [x] Describe containers
   - [x] Describe task definitions
   - [x] Describe service autoscaling
-  - [x] Show cloudwatch logs(only support awslogs logDriver)
+  - [x] Show cloudwatch logs(awslogs logDriver, other logDrivers need `cloudwatch-log-overrides` config)
     - [x] Realtime log streaming(only support one log group)
   - [x] Show Metrics
     - [x] CPUUtilization

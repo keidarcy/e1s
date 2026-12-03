@@ -158,6 +158,8 @@ func (v *view) handleSecondaryPageSwitch(entity Entity, colorizedJsonString stri
 		case 'b':
 			v.openInBrowser()
 		case 'r':
+			v.reloadResource(true)
+		case 'L':
 			if v.app.secondaryKind == LogKind {
 				v.realtimeAwsLog(entity)
 			}

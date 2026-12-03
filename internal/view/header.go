@@ -20,7 +20,7 @@ var hotKeyMap = map[string]keyDescriptionPair{
 	"f":      {key: "f", description: "Toggle full screen"},
 	"h":      {key: "h, left arrow", description: "Back"},
 	"l":      {key: "l, right arrow", description: "Select"},
-	"L":      {key: "shift-l", description: "Show cloudwatch logs(Only support awslogs logDriver)"},
+	"L":      {key: "shift-l", description: "Show CloudWatch logs"},
 	"m":      {key: "m", description: "Show metrics(CPU/Memory)"},
 	"r":      {key: "r", description: "Refresh"},
 	"R":      {key: "shift-r", description: "Rollback service deployment"},
@@ -42,13 +42,14 @@ var hotKeyMap = map[string]keyDescriptionPair{
 	"E":      {key: "shift-e", description: "Exec command"},
 	"ctrlD":  {key: "ctrl-d", description: "Exit from container"},
 
+	"realtimeLogs": {key: "shift-l", description: "Realtime log streaming(Only support one log group)"},
+
 	"enter": {key: "enter", description: "Select"},
 	"esc":   {key: "esc", description: "Back"},
 	"ctrlZ": {key: "ctrl-z", description: "Back"},
 	"ctrlC": {key: "ctrl-c", description: "Exit"},
 	"ctrlR": {key: "ctrl-r", description: "Show AWS regions"},
 	"ctrlP": {key: "ctrl-p", description: "Show AWS profiles"},
-	"ctrlL": {key: "ctrl-l", description: "Realtime log streaming(Only support one log group)"},
 	"?":     {key: "?", description: "Help"},
 	"b":     {key: "b", description: "Open in browser"},
 	"d":     {key: "d", description: "Describe"},
@@ -92,6 +93,7 @@ var basicKeyInputs = append(tableInputs, []keyDescriptionPair{
 type secondaryPageKeyMap = map[kind][]keyDescriptionPair
 
 var describePageKeys = []keyDescriptionPair{
+	hotKeyMap["r"],
 	hotKeyMap["f"],
 	hotKeyMap["b"],
 	hotKeyMap["c"],
@@ -100,17 +102,18 @@ var describePageKeys = []keyDescriptionPair{
 }
 
 var otherDescribePageKeys = []keyDescriptionPair{
+	hotKeyMap["r"],
 	hotKeyMap["f"],
 	hotKeyMap["b"],
 	hotKeyMap["ctrlZ"],
 }
 
 var logPageKeys = []keyDescriptionPair{
+	hotKeyMap["r"],
 	hotKeyMap["f"],
 	hotKeyMap["e"],
 	hotKeyMap["b"],
-	hotKeyMap["ctrlL"],
-	hotKeyMap["ctrlR"],
+	hotKeyMap["realtimeLogs"],
 	hotKeyMap["ctrlZ"],
 }
 
