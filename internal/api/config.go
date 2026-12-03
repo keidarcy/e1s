@@ -18,7 +18,13 @@ import (
 // SwitchAwsConfig switches to a different AWS profile and reinitializes clients
 func (store *Store) SwitchAwsConfig(profile string, region string) error {
 	os.Setenv("AWS_PROFILE", profile)
-	os.Setenv("AWS_REGION", region)
+	// The AWS CLI treats an empty AWS_REGION as an explicit region, unlike
+	// the SDK. Remove it so both can use the selected profile's default.
+	if region == "" {
+		os.Unsetenv("AWS_REGION")
+	} else {
+		os.Setenv("AWS_REGION", region)
+	}
 
 	// Load new configuration with the updated profile
 	cfg, err := config.LoadDefaultConfig(context.Background())
